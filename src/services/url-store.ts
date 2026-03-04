@@ -14,6 +14,14 @@ export async function storeUrl(kv: KVNamespace, url: string): Promise<string> {
   return id;
 }
 
+export async function storeCustomSlug(kv: KVNamespace, slug: string, url: string): Promise<void> {
+  const existing = await kv.get(getIdKey(slug));
+  if (existing) {
+    throw new Error('Slug already taken');
+  }
+  await kv.put(getIdKey(slug), url);
+}
+
 export async function findUrlById(kv: KVNamespace, id: string): Promise<string | null> {
   return kv.get(getIdKey(id));
 }

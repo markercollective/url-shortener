@@ -16,6 +16,7 @@
       }
       form {
         display: flex;
+        flex-direction: column;
         gap: 8px;
       }
       input {
@@ -39,7 +40,10 @@
   <body>
     <h1>URL Shortener</h1>
     <form id="form">
+      <label for="url">Enter URL to shorten:</label>
       <input id="url" type="url" placeholder="https://example.com" required />
+      <label for="slug">Custom short URL slug (optional):</label>
+      <input id="slug" type="text" placeholder="my-page" />
       <button type="submit">Shorten</button>
     </form>
     <div id="result"></div>
@@ -50,16 +54,19 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const url = document.getElementById('url').value;
+        const slug = document.getElementById('slug').value || undefined;
         result.textContent = '';
 
         const resp = await fetch('/shorten', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url }),
+          body: JSON.stringify({ url, slug }),
         });
 
         if (!resp.ok) {
-          result.textContent = 'Error shortening URL';
+          const payload = await resp.json().catch(() => {});
+          const message = payload.error || "Unknown error";
+          result.textContent = `Error shortening URL: ${message}`;
           return;
         }
 

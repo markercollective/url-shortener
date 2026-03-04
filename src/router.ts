@@ -18,7 +18,8 @@ export class Router {
     });
     this.routes.push({
       method,
-      pattern: new RegExp(`^${regexStr}$`),
+      // Allow an optional trailing slash
+      pattern: new RegExp(`^${regexStr}\/?`),
       paramNames,
       handler,
     });
@@ -30,6 +31,7 @@ export class Router {
     for (const route of this.routes) {
       if (route.method !== request.method) continue;
       const match = url.pathname.match(route.pattern);
+      console.log(`Checking route: ${route.pattern} v.s. ${url.pathname}, match: ${!!match}`);
       if (!match) continue;
 
       const params: Record<string, string> = {};
