@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Shortener</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 480px;
+        margin: 60px auto;
+        padding: 0 16px;
+      }
+      h1 {
+        margin-bottom: 24px;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+      }
+      input {
+        flex: 1;
+        padding: 8px;
+        font-size: 1rem;
+      }
+      button {
+        padding: 8px 16px;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      #result {
+        margin-top: 16px;
+      }
+      #result a {
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>URL Shortener</h1>
+    <form id="form">
+      <input id="url" type="url" placeholder="https://example.com" required />
+      <button type="submit">Shorten</button>
+    </form>
+    <div id="result"></div>
+    <script>
+      const form = document.getElementById('form');
+      const result = document.getElementById('result');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = document.getElementById('url').value;
+        result.textContent = '';
+
+        const resp = await fetch('/shorten', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+
+        if (!resp.ok) {
+          result.textContent = 'Error shortening URL';
+          return;
+        }
+
+        const data = await resp.json();
+        const a = document.createElement('a');
+        a.href = data.shortUrl;
+        a.textContent = data.shortUrl;
+        result.textContent = '';
+        result.appendChild(a);
+      });
+    </script>
+  </body>
+</html>
